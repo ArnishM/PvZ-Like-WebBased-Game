@@ -481,6 +481,10 @@
       <span class="plant-icon">❄️</span>
       <span class="plant-cost">☀️ 175</span>
     </div>
+    <div class="plant-card shovel-card" data-plant="shovel" onclick="selectShovel()">
+      <span class="plant-icon">🔧</span>
+      <span class="plant-cost">Remove</span>
+    </div>
   </div>
 
   <!-- Wave Announcement -->
@@ -502,6 +506,7 @@
       SUN_INTERVAL: 8000,
       INITIAL_SUN: 150,
       ZOMBIE_SPAWN_INTERVAL: 3000,
+      ZOMBIE_START_DELAY: 15000, // 15 seconds grace period before zombies start
       WAVE_ZOMBIE_COUNT: [5, 8, 12, 15, 20, 25],
     };
 
@@ -515,6 +520,7 @@
     let zombiesKilledThisWave = 0;
     let zombiesSpawnedThisWave = 0;
     let selectedPlant = null;
+    let shovelMode = false;
     let plants = [];
     let zombies = [];
     let projectiles = [];
@@ -525,7 +531,7 @@
     let lastZombieSpawn = 0;
     let lastSunDrop = 0;
     let screenShake = 0;
-    let lawnOffset = { x: 120, y: 100 };
+    let lawnOffset = { x: 50, y: 100 };
 
     // ==================== PLANT DEFINITIONS ====================
     const PLANT_TYPES = {
@@ -649,7 +655,11 @@
     function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      // Center the lawn vertically and adjust horizontal offset based on screen width
       lawnOffset.y = (canvas.height - CONFIG.LANES * CONFIG.LANE_HEIGHT) / 2;
+      // Calculate lawn offset to center it better, leaving space for plant panel on left
+      const lawnWidth = CONFIG.GRID_COLS * CONFIG.CELL_WIDTH;
+      lawnOffset.x = Math.max(100, (canvas.width - lawnWidth) / 2);
     }
 
     // ==================== GAME LOOP ====================
@@ -668,8 +678,10 @@
 
     // ==================== UPDATE ====================
     function update(dt) {
-      // Spawn zombies
-      if (gameTime - lastZombieSpawn > CONFIG.ZOMBIE_SPAWN_INTERVAL && zombiesSpawnedThisWave < getWaveZombieCount()) {
+      // Spawn zombies (with initial delay to let player set up defenses)
+      if (gameTime > CONFIG.ZOMBIE_START_DELAY &&
+        gameTime - lastZombieSpawn > CONFIG.ZOMBIE_SPAWN_INTERVAL &&
+        zombiesSpawnedThisWave < getWaveZombieCount()) {
         spawnZombie();
         lastZombieSpawn = gameTime;
       }
@@ -1014,12 +1026,41 @@
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
 
-      // Check sun collection
+      // Check sun collection - suns can be collected even while falling
       suns.forEach(s => {
-        if (!s.falling && Math.abs(mx - s.x) < 30 && Math.abs(my - (s.y + s.bobOffset)) < 30) {
+        if (Math.abs(mx - s.x) < 30 && Math.abs(my - (s.y + s.bobOffset)) < 30) {
           collectSun(s);
         }
       });
+
+      // Check shovel mode - remove plants
+      if (shovelMode) {
+        const col = Math.floor((mx - lawnOffset.x) / CONFIG.CELL_WIDTH);
+        const row = Math.floor((my - lawnOffset.y) / CONFIG.LANE_HEIGHT);
+
+        if (col >= 0 && col < CONFIG.GRID_COLS && row >= 0 && row < CONFIG.LANES) {
+          const plantIndex = plants.findIndex(p => p.col === col && p.lane === row);
+          if (plantIndex !== -1) {
+            const plant = plants[plantIndex];
+            // Removal particles
+            for (let i = 0; i < 12; i++) {
+              particles.push({
+                x: plant.x + 30,
+                y: plant.y + 30,
+                vx: (Math.random() - 0.5) * 8,
+                vy: (Math.random() - 0.5) * 4 - 2,
+                life: 500,
+                color: '#8B4513',
+                size: Math.random() * 6 + 2
+              });
+            }
+            plants.splice(plantIndex, 1);
+            shovelMode = false;
+            updatePlantCards();
+          }
+        }
+        return;
+      }
 
       // Check plant placement
       if (selectedPlant) {
@@ -1050,8 +1091,15 @@
       const plantType = PLANT_TYPES[type];
       if (sun >= plantType.cost) {
         selectedPlant = type;
+        shovelMode = false; // Deselect shovel when selecting a plant
         updatePlantCards();
       }
+    }
+
+    function selectShovel() {
+      shovelMode = !shovelMode; // Toggle shovel mode
+      selectedPlant = null; // Deselect any plant
+      updatePlantCards();
     }
 
     function placePlant(type, col, row) {
@@ -1089,6 +1137,16 @@
       document.querySelectorAll('.plant-card').forEach(card => {
         const cost = parseInt(card.dataset.cost);
         const plantType = card.dataset.plant;
+
+        // Handle shovel card separately
+        if (plantType === 'shovel') {
+          if (shovelMode) {
+            card.classList.add('selected');
+          } else {
+            card.classList.remove('selected');
+          }
+          return;
+        }
 
         if (sun < cost) {
           card.classList.add('disabled');
