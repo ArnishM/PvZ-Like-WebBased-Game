@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌻 Plants vs Zombies - Ultimate Edition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Outfit:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      font-family: 'Outfit', sans-serif;
+      background: #1a1a2e;
+    }
+
+    #gameCanvas {
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Start Screen Styles */
+    #startScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    #startScreen::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="1" fill="%23ffffff20"/></svg>');
+      background-size: 50px 50px;
+      animation: starMove 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes starMove {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(50px);
+      }
+    }
+
+    .title-container {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+    }
+
+    .game-title {
+      font-family: 'Creepster', cursive;
+      font-size: 5rem;
+      color: #4ade80;
+      text-shadow:
+        0 0 10px #22c55e,
+        0 0 20px #22c55e,
+        0 0 40px #22c55e,
+        4px 4px 0 #166534;
+      animation: titlePulse 2s ease-in-out infinite;
+      margin-bottom: 10px;
+    }
+
+    .game-subtitle {
+      font-size: 1.5rem;
+      color: #94a3b8;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    @keyframes titlePulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.02);
+      }
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      padding: 20px 60px;
+      font-size: 1.8rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: white;
+      border-radius: 50px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow:
+        0 10px 30px rgba(34, 197, 94, 0.4),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+      z-index: 100;
+    }
+
+    .play-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow:
+        0 15px 40px rgba(34, 197, 94, 0.5),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .play-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shine 2s infinite;
+    }
+
+    @keyframes shine {
+      0% {
+        left: -100%;
+      }
+
+      50%,
+      100% {
+        left: 100%;
+      }
+    }
+
+    .high-score-display {
+      margin-top: 30px;
+      color: #fbbf24;
+      font-size: 1.2rem;
+      z-index: 2;
+    }
+
+    .zombie-parade {
+      position: absolute;
+      bottom: 50px;
+      width: 100%;
+      height: 100px;
+      z-index: 1;
+    }
+
+    .parade-zombie {
+      position: absolute;
+      font-size: 3rem;
+      animation: zombieWalk 15s linear infinite;
+    }
+
+    @keyframes zombieWalk {
+      0% {
+        transform: translateX(100vw) scaleX(-1);
+      }
+
+      100% {
+        transform: translateX(-100px) scaleX(-1);
+      }
+    }
+
+    /* Game Over Screen */
+    #gameOverScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .game-over-title {
+      font-family: 'Creepster', cursive;
+      font-size: 4rem;
+      color: #ef4444;
+      text-shadow: 0 0 20px #ef4444;
+      animation: gameOverShake 0.5s ease-in-out;
+      margin-bottom: 20px;
+    }
+
+    @keyframes gameOverShake {
+
+      0%,
+      100% {
+        transform: translateX(0) rotate(0);
+      }
+
+      20% {
+        transform: translateX(-10px) rotate(-2deg);
+      }
+
+      40% {
+        transform: translateX(10px) rotate(2deg);
+      }
+
+      60% {
+        transform: translateX(-10px) rotate(-2deg);
+      }
+
+      80% {
+        transform: translateX(10px) rotate(2deg);
+      }
+    }
+
+    .final-score {
+      font-size: 2rem;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    .final-score span {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 20px;
+    }
+
+    .menu-btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      color: white;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .menu-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(99, 102, 241, 0.5);
+    }
+
+    .retry-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .retry-btn:hover {
+      box-shadow: 0 12px 25px rgba(34, 197, 94, 0.5);
+    }
+
+    /* Plant Selection Panel */
+    #plantPanel {
+      position: fixed;
+      top: 80px;
+      left: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 50;
+    }
+
+    .plant-card {
+      width: 80px;
+      height: 90px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .plant-card:hover {
+      transform: scale(1.05);
+      border-color: #4ade80;
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+    }
+
+    .plant-card.selected {
+      border-color: #fbbf24;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.5);
+    }
+
+    .plant-card.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .plant-icon {
+      font-size: 2.5rem;
+    }
+
+    .plant-cost {
+      font-size: 0.8rem;
+      color: #fbbf24;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    /* HUD Styles */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent);
+      display: none;
+      align-items: center;
+      padding: 0 30px;
+      z-index: 50;
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 30px;
+    }
+
+    .hud-icon {
+      font-size: 1.5rem;
+    }
+
+    .hud-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .sun-counter {
+      color: #fbbf24;
+    }
+
+    .score-counter {
+      color: #4ade80;
+    }
+
+    .wave-counter {
+      color: #60a5fa;
+    }
+
+    .wave-progress {
+      width: 100px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 10px;
+    }
+
+    .wave-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #3b82f6);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* Wave Announcement */
+    #waveAnnounce {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Creepster', cursive;
+      font-size: 4rem;
+      color: #ef4444;
+      text-shadow: 0 0 30px #ef4444;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Instructions */
+    .instructions {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      z-index: 50;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Start Screen -->
+  <div id="startScreen">
+    <div class="title-container">
+      <h1 class="game-title">🌻 Plants vs Zombies</h1>
+      <p class="game-subtitle">Ultimate Edition</p>
+      <button class="play-btn" onclick="startGame()">▶ PLAY</button>
+      <p class="high-score-display">🏆 High Score: <span id="highScoreDisplay">0</span></p>
+    </div>
+    <div class="zombie-parade">
+      <span class="parade-zombie" style="animation-delay: 0s; bottom: 10px;">🧟</span>
+      <span class="parade-zombie" style="animation-delay: 3s; bottom: 30px;">🧟‍♂️</span>
+      <span class="parade-zombie" style="animation-delay: 6s; bottom: 5px;">🧟</span>
+      <span class="parade-zombie" style="animation-delay: 9s; bottom: 25px;">🧟‍♂️</span>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameOverScreen">
+    <h1 class="game-over-title">💀 GAME OVER</h1>
+    <p class="final-score">Final Score: <span id="finalScore">0</span></p>
+    <p class="final-score">High Score: <span id="finalHighScore">0</span></p>
+    <div class="btn-container">
+      <button class="menu-btn" onclick="showMenu()">🏠 Menu</button>
+      <button class="menu-btn retry-btn" onclick="startGame()">🔄 Retry</button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-item">
+      <span class="hud-icon">☀️</span>
+      <span class="hud-value sun-counter" id="sunDisplay">150</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-icon">🏆</span>
+      <span class="hud-value score-counter" id="scoreDisplay">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-icon">🌊</span>
+      <span class="hud-value wave-counter" id="waveDisplay">Wave 1</span>
+      <div class="wave-progress">
+        <div class="wave-progress-fill" id="waveProgress" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plant Selection Panel -->
+  <div id="plantPanel">
+    <div class="plant-card" data-plant="peashooter" data-cost="100" onclick="selectPlant('peashooter')">
+      <span class="plant-icon">🌱</span>
+      <span class="plant-cost">☀️ 100</span>
+    </div>
+    <div class="plant-card" data-plant="sunflower" data-cost="50" onclick="selectPlant('sunflower')">
+      <span class="plant-icon">🌻</span>
+      <span class="plant-cost">☀️ 50</span>
+    </div>
+    <div class="plant-card" data-plant="wallnut" data-cost="50" onclick="selectPlant('wallnut')">
+      <span class="plant-icon">🥜</span>
+      <span class="plant-cost">☀️ 50</span>
+    </div>
+    <div class="plant-card" data-plant="snowpea" data-cost="175" onclick="selectPlant('snowpea')">
+      <span class="plant-icon">❄️</span>
+      <span class="plant-cost">☀️ 175</span>
+    </div>
+  </div>
+
+  <!-- Wave Announcement -->
+  <div id="waveAnnounce"></div>
+
+  <!-- Instructions -->
+  <p class="instructions" id="instructions">Click on a plant, then click on the lawn to place it!</p>
+
+  <!-- Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    // ==================== GAME CONFIGURATION ====================
+    const CONFIG = {
+      LANES: 5,
+      LANE_HEIGHT: 100,
+      GRID_COLS: 9,
+      CELL_WIDTH: 90,
+      SUN_INTERVAL: 8000,
+      INITIAL_SUN: 150,
+      ZOMBIE_SPAWN_INTERVAL: 3000,
+      WAVE_ZOMBIE_COUNT: [5, 8, 12, 15, 20, 25],
+    };
+
+    // ==================== GAME STATE ====================
+    let canvas, ctx;
+    let gameState = 'menu'; // menu, playing, gameover
+    let sun = CONFIG.INITIAL_SUN;
+    let score = 0;
+    let highScore = parseInt(localStorage.getItem('pvzHighScore')) || 0;
+    let wave = 1;
+    let zombiesKilledThisWave = 0;
+    let zombiesSpawnedThisWave = 0;
+    let selectedPlant = null;
+    let plants = [];
+    let zombies = [];
+    let projectiles = [];
+    let particles = [];
+    let suns = [];
+    let lastTime = 0;
+    let gameTime = 0;
+    let lastZombieSpawn = 0;
+    let lastSunDrop = 0;
+    let screenShake = 0;
+    let lawnOffset = { x: 120, y: 100 };
+
+    // ==================== PLANT DEFINITIONS ====================
+    const PLANT_TYPES = {
+      peashooter: {
+        name: 'Peashooter',
+        emoji: '🌱',
+        cost: 100,
+        hp: 100,
+        fireRate: 1500,
+        damage: 20,
+        color: '#22c55e'
+      },
+      sunflower: {
+        name: 'Sunflower',
+        emoji: '🌻',
+        cost: 50,
+        hp: 80,
+        sunRate: 10000,
+        color: '#fbbf24'
+      },
+      wallnut: {
+        name: 'Wall-nut',
+        emoji: '🥜',
+        cost: 50,
+        hp: 400,
+        color: '#a3824a'
+      },
+      snowpea: {
+        name: 'Snow Pea',
+        emoji: '❄️',
+        cost: 175,
+        hp: 100,
+        fireRate: 1500,
+        damage: 20,
+        slowEffect: 0.5,
+        color: '#60a5fa'
+      }
+    };
+
+    // ==================== ZOMBIE DEFINITIONS ====================
+    const ZOMBIE_TYPES = {
+      normal: {
+        name: 'Normal',
+        emoji: '🧟',
+        hp: 100,
+        speed: 0.3,
+        damage: 10,
+        color: '#6b7280'
+      },
+      runner: {
+        name: 'Runner',
+        emoji: '🏃',
+        hp: 50,
+        speed: 0.6,
+        damage: 10,
+        color: '#f97316'
+      },
+      buckethead: {
+        name: 'Buckethead',
+        emoji: '🪣',
+        hp: 300,
+        speed: 0.25,
+        damage: 10,
+        color: '#71717a'
+      },
+      football: {
+        name: 'Football',
+        emoji: '🏈',
+        hp: 200,
+        speed: 0.8,
+        damage: 15,
+        color: '#dc2626'
+      }
+    };
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      canvas = document.getElementById('gameCanvas');
+      ctx = canvas.getContext('2d');
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      canvas.addEventListener('click', handleClick);
+
+      document.getElementById('highScoreDisplay').textContent = highScore;
+
+      // Add button event listeners
+      document.querySelector('.play-btn').addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        startGame();
+      });
+
+      document.querySelectorAll('.menu-btn').forEach(btn => {
+        if (btn.classList.contains('retry-btn')) {
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            startGame();
+          });
+        } else {
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            showMenu();
+          });
+        }
+      });
+
+      // Plant card event listeners
+      document.querySelectorAll('.plant-card').forEach(card => {
+        card.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const plantType = this.dataset.plant;
+          selectPlant(plantType);
+        });
+      });
+
+      // Start animation loop
+      requestAnimationFrame(gameLoop);
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      lawnOffset.y = (canvas.height - CONFIG.LANES * CONFIG.LANE_HEIGHT) / 2;
+    }
+
+    // ==================== GAME LOOP ====================
+    function gameLoop(timestamp) {
+      const deltaTime = timestamp - lastTime;
+      lastTime = timestamp;
+
+      if (gameState === 'playing') {
+        gameTime += deltaTime;
+        update(deltaTime);
+      }
+
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ==================== UPDATE ====================
+    function update(dt) {
+      // Spawn zombies
+      if (gameTime - lastZombieSpawn > CONFIG.ZOMBIE_SPAWN_INTERVAL && zombiesSpawnedThisWave < getWaveZombieCount()) {
+        spawnZombie();
+        lastZombieSpawn = gameTime;
+      }
+
+      // Drop sun from sky
+      if (gameTime - lastSunDrop > CONFIG.SUN_INTERVAL) {
+        dropSun();
+        lastSunDrop = gameTime;
+      }
+
+      // Update plants
+      plants.forEach(plant => updatePlant(plant, dt));
+
+      // Update zombies
+      zombies.forEach(zombie => updateZombie(zombie, dt));
+
+      // Update projectiles
+      projectiles = projectiles.filter(proj => {
+        updateProjectile(proj, dt);
+        return proj.active;
+      });
+
+      // Update particles
+      particles = particles.filter(particle => {
+        particle.life -= dt;
+        particle.x += particle.vx * dt * 0.01;
+        particle.y += particle.vy * dt * 0.01;
+        particle.vy += 0.5; // gravity
+        return particle.life > 0;
+      });
+
+      // Update suns
+      suns = suns.filter(s => {
+        if (s.falling) {
+          s.y += s.speed * dt * 0.01;
+          if (s.y >= s.targetY) {
+            s.falling = false;
+          }
+        }
+        s.life -= dt;
+        s.bobOffset = Math.sin(gameTime * 0.005 + s.id) * 5;
+        return s.life > 0;
+      });
+
+      // Remove dead zombies and plants
+      zombies = zombies.filter(z => z.hp > 0);
+      plants = plants.filter(p => p.hp > 0);
+
+      // Check wave completion
+      if (zombiesKilledThisWave >= getWaveZombieCount() && zombies.length === 0) {
+        nextWave();
+      }
+
+      // Update wave progress
+      const progress = (zombiesKilledThisWave / getWaveZombieCount()) * 100;
+      document.getElementById('waveProgress').style.width = progress + '%';
+
+      // Check game over
+      zombies.forEach(z => {
+        if (z.x < lawnOffset.x - 50) {
+          endGame();
+        }
+      });
+
+      // Reduce screen shake
+      if (screenShake > 0) screenShake *= 0.9;
+
+      // Update HUD
+      document.getElementById('sunDisplay').textContent = sun;
+      document.getElementById('scoreDisplay').textContent = score;
+      updatePlantCards();
+    }
+
+    function getWaveZombieCount() {
+      return CONFIG.WAVE_ZOMBIE_COUNT[Math.min(wave - 1, CONFIG.WAVE_ZOMBIE_COUNT.length - 1)] + Math.floor((wave - 1) * 2);
+    }
+
+    // ==================== PLANT LOGIC ====================
+    function updatePlant(plant, dt) {
+      plant.animTime += dt;
+
+      // Bobbing animation
+      plant.bobOffset = Math.sin(plant.animTime * 0.003) * 3;
+
+      const type = PLANT_TYPES[plant.type];
+
+      // Shooting plants
+      if (type.fireRate && gameTime - plant.lastShot > type.fireRate) {
+        // Check if zombie in lane
+        const zombieInLane = zombies.some(z => z.lane === plant.lane && z.x > plant.x);
+        if (zombieInLane) {
+          shoot(plant);
+          plant.lastShot = gameTime;
+          plant.recoil = -10;
+        }
+      }
+
+      // Sunflower sun production
+      if (plant.type === 'sunflower' && gameTime - plant.lastSun > type.sunRate) {
+        createSun(plant.x + 20, plant.y, false);
+        plant.lastSun = gameTime;
+      }
+
+      // Recoil recovery
+      if (plant.recoil < 0) plant.recoil += dt * 0.05;
+      if (plant.recoil > 0) plant.recoil = 0;
+    }
+
+    function shoot(plant) {
+      const type = PLANT_TYPES[plant.type];
+      projectiles.push({
+        x: plant.x + 40,
+        y: plant.y + 20,
+        vx: 8,
+        damage: type.damage,
+        slow: type.slowEffect || 0,
+        type: plant.type,
+        active: true,
+        trail: []
+      });
+
+      // Muzzle flash particles
+      for (let i = 0; i < 5; i++) {
+        particles.push({
+          x: plant.x + 50,
+          y: plant.y + 25,
+          vx: Math.random() * 3 + 2,
+          vy: (Math.random() - 0.5) * 4,
+          life: 300,
+          color: type.color,
+          size: Math.random() * 4 + 2
+        });
+      }
+    }
+
+    // ==================== ZOMBIE LOGIC ====================
+    function spawnZombie() {
+      const lane = Math.floor(Math.random() * CONFIG.LANES);
+      const types = ['normal'];
+      if (wave >= 2) types.push('runner');
+      if (wave >= 3) types.push('buckethead');
+      if (wave >= 4) types.push('football');
+
+      const type = types[Math.floor(Math.random() * types.length)];
+      const typeData = ZOMBIE_TYPES[type];
+
+      zombies.push({
+        x: canvas.width + 50,
+        y: lawnOffset.y + lane * CONFIG.LANE_HEIGHT + CONFIG.LANE_HEIGHT / 2,
+        lane: lane,
+        type: type,
+        hp: typeData.hp,
+        maxHp: typeData.hp,
+        speed: typeData.speed,
+        baseSpeed: typeData.speed,
+        damage: typeData.damage,
+        animTime: Math.random() * 1000,
+        eating: false,
+        slowTimer: 0
+      });
+
+      zombiesSpawnedThisWave++;
+    }
+
+    function updateZombie(zombie, dt) {
+      zombie.animTime += dt;
+
+      // Slow effect
+      if (zombie.slowTimer > 0) {
+        zombie.slowTimer -= dt;
+        zombie.speed = zombie.baseSpeed * 0.5;
+      } else {
+        zombie.speed = zombie.baseSpeed;
+      }
+
+      // Find plant to eat
+      const plantsInLane = plants.filter(p => p.lane === zombie.lane && Math.abs(p.x - zombie.x) < 50);
+
+      if (plantsInLane.length > 0) {
+        zombie.eating = true;
+        const plant = plantsInLane[0];
+        plant.hp -= zombie.damage * dt * 0.01;
+
+        // Damage particles
+        if (Math.random() < 0.1) {
+          particles.push({
+            x: plant.x + 20,
+            y: plant.y + 20,
+            vx: (Math.random() - 0.5) * 4,
+            vy: -Math.random() * 3 - 1,
+            life: 500,
+            color: '#22c55e',
+            size: 4
+          });
+        }
+      } else {
+        zombie.eating = false;
+        zombie.x -= zombie.speed * dt * 0.1;
+      }
+
+      // Walking animation offset
+      zombie.walkOffset = Math.sin(zombie.animTime * 0.01) * 5;
+    }
+
+    // ==================== PROJECTILE LOGIC ====================
+    function updateProjectile(proj, dt) {
+      proj.x += proj.vx;
+
+      // Trail effect
+      proj.trail.push({ x: proj.x, y: proj.y, life: 200 });
+      proj.trail = proj.trail.filter(t => {
+        t.life -= dt;
+        return t.life > 0;
+      });
+
+      // Check collision with zombies
+      zombies.forEach(zombie => {
+        if (Math.abs(proj.x - zombie.x) < 30 && Math.abs(proj.y - zombie.y) < 40) {
+          zombie.hp -= proj.damage;
+          proj.active = false;
+
+          // Apply slow
+          if (proj.slow > 0) {
+            zombie.slowTimer = 3000;
+          }
+
+          // Hit particles
+          for (let i = 0; i < 8; i++) {
+            particles.push({
+              x: proj.x,
+              y: proj.y,
+              vx: (Math.random() - 0.5) * 8,
+              vy: (Math.random() - 0.5) * 8,
+              life: 400,
+              color: proj.type === 'snowpea' ? '#60a5fa' : '#22c55e',
+              size: Math.random() * 5 + 2
+            });
+          }
+
+          // Screen shake on hit
+          screenShake = 3;
+
+          // Check if zombie died
+          if (zombie.hp <= 0) {
+            score += 50;
+            zombiesKilledThisWave++;
+
+            // Death explosion
+            for (let i = 0; i < 15; i++) {
+              particles.push({
+                x: zombie.x,
+                y: zombie.y,
+                vx: (Math.random() - 0.5) * 12,
+                vy: (Math.random() - 0.5) * 12 - 3,
+                life: 600,
+                color: '#6b7280',
+                size: Math.random() * 8 + 3
+              });
+            }
+            screenShake = 8;
+          }
+        }
+      });
+
+      // Off screen
+      if (proj.x > canvas.width + 50) {
+        proj.active = false;
+      }
+    }
+
+    // ==================== SUN LOGIC ====================
+    function dropSun() {
+      const x = lawnOffset.x + Math.random() * (CONFIG.GRID_COLS * CONFIG.CELL_WIDTH);
+      createSun(x, -50, true);
+    }
+
+    function createSun(x, y, falling) {
+      suns.push({
+        id: Math.random(),
+        x: x,
+        y: y,
+        targetY: falling ? lawnOffset.y + Math.random() * (CONFIG.LANES * CONFIG.LANE_HEIGHT - 50) : y,
+        falling: falling,
+        speed: 2,
+        life: 10000,
+        bobOffset: 0,
+        value: 25
+      });
+    }
+
+    function collectSun(sunObj) {
+      sun += sunObj.value;
+      sunObj.life = 0;
+
+      // Collection particles
+      for (let i = 0; i < 10; i++) {
+        particles.push({
+          x: sunObj.x,
+          y: sunObj.y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          life: 400,
+          color: '#fbbf24',
+          size: Math.random() * 6 + 2
+        });
+      }
+    }
+
+    // ==================== WAVE SYSTEM ====================
+    function nextWave() {
+      wave++;
+      zombiesKilledThisWave = 0;
+      zombiesSpawnedThisWave = 0;
+      document.getElementById('waveDisplay').textContent = 'Wave ' + wave;
+
+      // Wave announcement
+      announceWave();
+
+      // Bonus sun
+      sun += 50;
+      score += wave * 100;
+    }
+
+    function announceWave() {
+      const announce = document.getElementById('waveAnnounce');
+      announce.textContent = '🌊 WAVE ' + wave;
+      announce.style.opacity = '1';
+      announce.style.animation = 'none';
+      announce.offsetHeight; // Trigger reflow
+      announce.style.animation = 'gameOverShake 0.5s ease-in-out';
+
+      setTimeout(() => {
+        announce.style.opacity = '0';
+      }, 2000);
+    }
+
+    // ==================== INPUT HANDLING ====================
+    function handleClick(e) {
+      if (gameState !== 'playing') return;
+
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      // Check sun collection
+      suns.forEach(s => {
+        if (!s.falling && Math.abs(mx - s.x) < 30 && Math.abs(my - (s.y + s.bobOffset)) < 30) {
+          collectSun(s);
+        }
+      });
+
+      // Check plant placement
+      if (selectedPlant) {
+        const col = Math.floor((mx - lawnOffset.x) / CONFIG.CELL_WIDTH);
+        const row = Math.floor((my - lawnOffset.y) / CONFIG.LANE_HEIGHT);
+
+        if (col >= 0 && col < CONFIG.GRID_COLS && row >= 0 && row < CONFIG.LANES) {
+          const type = PLANT_TYPES[selectedPlant];
+
+          // Check if cell is empty
+          const cellOccupied = plants.some(p => p.col === col && p.lane === row);
+
+          if (!cellOccupied && sun >= type.cost) {
+            placePlant(selectedPlant, col, row);
+            sun -= type.cost;
+
+            // Deselect if not enough sun for another
+            if (sun < type.cost) {
+              selectedPlant = null;
+              updatePlantCards();
+            }
+          }
+        }
+      }
+    }
+
+    function selectPlant(type) {
+      const plantType = PLANT_TYPES[type];
+      if (sun >= plantType.cost) {
+        selectedPlant = type;
+        updatePlantCards();
+      }
+    }
+
+    function placePlant(type, col, row) {
+      const typeData = PLANT_TYPES[type];
+      plants.push({
+        type: type,
+        col: col,
+        lane: row,
+        x: lawnOffset.x + col * CONFIG.CELL_WIDTH + 10,
+        y: lawnOffset.y + row * CONFIG.LANE_HEIGHT + 20,
+        hp: typeData.hp,
+        maxHp: typeData.hp,
+        animTime: 0,
+        bobOffset: 0,
+        recoil: 0,
+        lastShot: 0,
+        lastSun: 0
+      });
+
+      // Placement particles
+      for (let i = 0; i < 12; i++) {
+        particles.push({
+          x: lawnOffset.x + col * CONFIG.CELL_WIDTH + 40,
+          y: lawnOffset.y + row * CONFIG.LANE_HEIGHT + 50,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 4 - 2,
+          life: 500,
+          color: '#4ade80',
+          size: Math.random() * 6 + 2
+        });
+      }
+    }
+
+    function updatePlantCards() {
+      document.querySelectorAll('.plant-card').forEach(card => {
+        const cost = parseInt(card.dataset.cost);
+        const plantType = card.dataset.plant;
+
+        if (sun < cost) {
+          card.classList.add('disabled');
+          card.classList.remove('selected');
+        } else {
+          card.classList.remove('disabled');
+        }
+
+        if (plantType === selectedPlant) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+    }
+
+    // ==================== RENDERING ====================
+    function render() {
+      // Apply screen shake
+      ctx.save();
+      if (screenShake > 0.5) {
+        ctx.translate(
+          (Math.random() - 0.5) * screenShake * 2,
+          (Math.random() - 0.5) * screenShake * 2
+        );
+      }
+
+      // Clear and draw background
+      drawBackground();
+
+      if (gameState === 'playing') {
+        drawLawn();
+        drawPlants();
+        drawZombies();
+        drawProjectiles();
+        drawSuns();
+        drawParticles();
+        drawPlacementPreview();
+      }
+
+      ctx.restore();
+    }
+
+    function drawBackground() {
+      // Sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      skyGrad.addColorStop(0, '#87CEEB');
+      skyGrad.addColorStop(0.5, '#98D8C8');
+      skyGrad.addColorStop(1, '#7CB342');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Sun in sky
+      const sunX = 100;
+      const sunY = 80;
+      const sunRadius = 40;
+
+      // Sun glow
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius * 3);
+      sunGlow.addColorStop(0, 'rgba(255, 236, 66, 0.8)');
+      sunGlow.addColorStop(0.5, 'rgba(255, 236, 66, 0.2)');
+      sunGlow.addColorStop(1, 'rgba(255, 236, 66, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunRadius * 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sun rays
+      ctx.save();
+      ctx.translate(sunX, sunY);
+      ctx.rotate(gameTime * 0.0005);
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.fillStyle = 'rgba(255, 236, 66, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-8, sunRadius + 20);
+        ctx.lineTo(8, sunRadius + 20);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Sun body
+      ctx.fillStyle = '#FFEC42';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clouds
+      drawClouds();
+
+      // Distant hills
+      ctx.fillStyle = '#6B8E23';
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height * 0.4);
+      for (let x = 0; x <= canvas.width; x += 100) {
+        ctx.lineTo(x, canvas.height * 0.4 + Math.sin(x * 0.01 + 2) * 30);
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+      ctx.fill();
+
+      // House silhouette
+      ctx.fillStyle = '#5a4a3a';
+      ctx.fillRect(canvas.width - 200, canvas.height * 0.25, 80, 100);
+      ctx.beginPath();
+      ctx.moveTo(canvas.width - 210, canvas.height * 0.25);
+      ctx.lineTo(canvas.width - 160, canvas.height * 0.15);
+      ctx.lineTo(canvas.width - 110, canvas.height * 0.25);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawClouds() {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      const cloudPositions = [
+        { x: (gameTime * 0.02) % (canvas.width + 200) - 100, y: 60 },
+        { x: (gameTime * 0.015 + 300) % (canvas.width + 200) - 100, y: 120 },
+        { x: (gameTime * 0.01 + 600) % (canvas.width + 200) - 100, y: 40 },
+      ];
+
+      cloudPositions.forEach(cloud => {
+        ctx.beginPath();
+        ctx.arc(cloud.x, cloud.y, 30, 0, Math.PI * 2);
+        ctx.arc(cloud.x + 25, cloud.y - 10, 25, 0, Math.PI * 2);
+        ctx.arc(cloud.x + 50, cloud.y, 30, 0, Math.PI * 2);
+        ctx.arc(cloud.x + 25, cloud.y + 10, 20, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawLawn() {
+      // Main lawn area
+      const lawnGrad = ctx.createLinearGradient(0, lawnOffset.y, 0, lawnOffset.y + CONFIG.LANES * CONFIG.LANE_HEIGHT);
+      lawnGrad.addColorStop(0, '#7CB342');
+      lawnGrad.addColorStop(1, '#558B2F');
+      ctx.fillStyle = lawnGrad;
+      ctx.fillRect(lawnOffset.x, lawnOffset.y, CONFIG.GRID_COLS * CONFIG.CELL_WIDTH, CONFIG.LANES * CONFIG.LANE_HEIGHT);
+
+      // Lane stripes
+      for (let row = 0; row < CONFIG.LANES; row++) {
+        const y = lawnOffset.y + row * CONFIG.LANE_HEIGHT;
+        ctx.fillStyle = row % 2 === 0 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+        ctx.fillRect(lawnOffset.x, y, CONFIG.GRID_COLS * CONFIG.CELL_WIDTH, CONFIG.LANE_HEIGHT);
+
+        // Lane divider
+        ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lawnOffset.x, y);
+        ctx.lineTo(lawnOffset.x + CONFIG.GRID_COLS * CONFIG.CELL_WIDTH, y);
+        ctx.stroke();
+      }
+
+      // Grid lines (subtle)
+      ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+      ctx.lineWidth = 1;
+      for (let col = 1; col < CONFIG.GRID_COLS; col++) {
+        const x = lawnOffset.x + col * CONFIG.CELL_WIDTH;
+        ctx.beginPath();
+        ctx.moveTo(x, lawnOffset.y);
+        ctx.lineTo(x, lawnOffset.y + CONFIG.LANES * CONFIG.LANE_HEIGHT);
+        ctx.stroke();
+      }
+
+      // Decorative grass tufts
+      ctx.fillStyle = '#4CAF50';
+      for (let i = 0; i < 30; i++) {
+        const gx = lawnOffset.x + (i * 73) % (CONFIG.GRID_COLS * CONFIG.CELL_WIDTH);
+        const gy = lawnOffset.y + (i * 47) % (CONFIG.LANES * CONFIG.LANE_HEIGHT);
+        const sway = Math.sin(gameTime * 0.002 + i) * 3;
+
+        ctx.beginPath();
+        ctx.moveTo(gx, gy + CONFIG.LANE_HEIGHT - 10);
+        ctx.quadraticCurveTo(gx + sway, gy + CONFIG.LANE_HEIGHT - 25, gx + 2, gy + CONFIG.LANE_HEIGHT - 15);
+        ctx.quadraticCurveTo(gx + sway + 3, gy + CONFIG.LANE_HEIGHT - 30, gx + 5, gy + CONFIG.LANE_HEIGHT - 10);
+        ctx.fill();
+      }
+    }
+
+    function drawPlants() {
+      plants.forEach(plant => {
+        const type = PLANT_TYPES[plant.type];
+        const x = plant.x + (plant.recoil || 0);
+        const y = plant.y + plant.bobOffset;
+
+        // Plant shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        ctx.beginPath();
+        ctx.ellipse(x + 30, y + 55, 25, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Health bar
+        if (plant.hp < plant.maxHp) {
+          const hpPercent = plant.hp / plant.maxHp;
+          ctx.fillStyle = 'rgba(0,0,0,0.5)';
+          ctx.fillRect(x + 5, y - 10, 50, 6);
+          ctx.fillStyle = hpPercent > 0.5 ? '#22c55e' : hpPercent > 0.25 ? '#fbbf24' : '#ef4444';
+          ctx.fillRect(x + 5, y - 10, 50 * hpPercent, 6);
+        }
+
+        // Plant body
+        ctx.fillStyle = type.color;
+        ctx.beginPath();
+        ctx.arc(x + 30, y + 30, 25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Plant face/details based on type
+        ctx.fillStyle = '#166534';
+        if (plant.type === 'peashooter' || plant.type === 'snowpea') {
+          // Stem/shooter
+          ctx.fillRect(x + 45, y + 20, 20, 15);
+          ctx.beginPath();
+          ctx.arc(x + 65, y + 27, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Eyes
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.arc(x + 22, y + 25, 8, 0, Math.PI * 2);
+        ctx.arc(x + 38, y + 25, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'black';
+        ctx.beginPath();
+        ctx.arc(x + 24, y + 26, 4, 0, Math.PI * 2);
+        ctx.arc(x + 40, y + 26, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Emoji overlay for clarity
+        ctx.font = '35px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(type.emoji, x + 30, y + 45);
+      });
+    }
+
+    function drawZombies() {
+      zombies.forEach(zombie => {
+        const type = ZOMBIE_TYPES[zombie.type];
+        const x = zombie.x;
+        const y = zombie.y + zombie.walkOffset - 30;
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.beginPath();
+        ctx.ellipse(x + 25, y + 70, 20, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Slow effect indicator
+        if (zombie.slowTimer > 0) {
+          ctx.fillStyle = 'rgba(96, 165, 250, 0.3)';
+          ctx.beginPath();
+          ctx.arc(x + 25, y + 35, 35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Health bar
+        const hpPercent = zombie.hp / zombie.maxHp;
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(x, y - 5, 50, 6);
+        ctx.fillStyle = hpPercent > 0.5 ? '#22c55e' : hpPercent > 0.25 ? '#fbbf24' : '#ef4444';
+        ctx.fillRect(x, y - 5, 50 * hpPercent, 6);
+
+        // Body
+        ctx.fillStyle = zombie.slowTimer > 0 ? '#94a3b8' : type.color;
+        ctx.fillRect(x + 10, y + 20, 30, 40);
+
+        // Head
+        ctx.fillStyle = '#9ca3af';
+        ctx.beginPath();
+        ctx.arc(x + 25, y + 15, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Legs with walking animation
+        const legOffset = Math.sin(zombie.animTime * 0.01) * 10;
+        ctx.fillStyle = '#4b5563';
+        ctx.fillRect(x + 12, y + 55, 8, 20 + legOffset);
+        ctx.fillRect(x + 30, y + 55, 8, 20 - legOffset);
+
+        // Arms
+        const armAngle = zombie.eating ? Math.sin(zombie.animTime * 0.02) * 0.3 : 0;
+        ctx.save();
+        ctx.translate(x + 10, y + 25);
+        ctx.rotate(-0.5 + armAngle);
+        ctx.fillStyle = '#9ca3af';
+        ctx.fillRect(-5, 0, 8, 25);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(x + 40, y + 25);
+        ctx.rotate(0.5 - armAngle);
+        ctx.fillRect(-3, 0, 8, 25);
+        ctx.restore();
+
+        // Type indicator emoji
+        ctx.font = '30px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(type.emoji, x + 25, y + 45);
+      });
+    }
+
+    function drawProjectiles() {
+      projectiles.forEach(proj => {
+        const isSnow = proj.type === 'snowpea';
+
+        // Trail
+        proj.trail.forEach((t, i) => {
+          const alpha = t.life / 200;
+          ctx.fillStyle = isSnow ? `rgba(96, 165, 250, ${alpha * 0.5})` : `rgba(34, 197, 94, ${alpha * 0.5})`;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 6 * alpha, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Pea glow
+        const glowColor = isSnow ? 'rgba(96, 165, 250, 0.5)' : 'rgba(34, 197, 94, 0.5)';
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pea body
+        ctx.fillStyle = isSnow ? '#60a5fa' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath();
+        ctx.arc(proj.x - 3, proj.y - 3, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawSuns() {
+      suns.forEach(s => {
+        if (s.falling && s.y < 0) return;
+
+        const x = s.x;
+        const y = s.y + s.bobOffset;
+        const pulse = 1 + Math.sin(gameTime * 0.005 + s.id) * 0.1;
+
+        // Glow
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, 35 * pulse);
+        glow.addColorStop(0, 'rgba(251, 191, 36, 0.8)');
+        glow.addColorStop(0.5, 'rgba(251, 191, 36, 0.3)');
+        glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, y, 35 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sun body
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(x, y, 18 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rays
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(gameTime * 0.002);
+        for (let i = 0; i < 8; i++) {
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#fcd34d';
+          ctx.beginPath();
+          ctx.moveTo(-4, 15);
+          ctx.lineTo(0, 28 * pulse);
+          ctx.lineTo(4, 15);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Face
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.arc(x - 5, y - 3, 2, 0, Math.PI * 2);
+        ctx.arc(x + 5, y - 3, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x, y + 3, 6, 0, Math.PI);
+        ctx.stroke();
+      });
+    }
+
+    function drawParticles() {
+      particles.forEach(p => {
+        const alpha = p.life / 600;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * alpha, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPlacementPreview() {
+      if (!selectedPlant) return;
+
+      const rect = canvas.getBoundingClientRect();
+      // We can't get mouse position here, so we skip preview
+      // In a real implementation, we'd track mouse position
+    }
+
+    // ==================== GAME STATES ====================
+    function startGame() {
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('gameOverScreen').style.display = 'none';
+      document.getElementById('hud').style.display = 'flex';
+      document.getElementById('plantPanel').style.display = 'flex';
+      document.getElementById('instructions').style.display = 'block';
+
+      // Reset game state
+      gameState = 'playing';
+      sun = CONFIG.INITIAL_SUN;
+      score = 0;
+      wave = 1;
+      zombiesKilledThisWave = 0;
+      zombiesSpawnedThisWave = 0;
+      selectedPlant = null;
+      plants = [];
+      zombies = [];
+      projectiles = [];
+      particles = [];
+      suns = [];
+      gameTime = 0;
+      lastZombieSpawn = 0;
+      lastSunDrop = 0;
+
+      document.getElementById('waveDisplay').textContent = 'Wave 1';
+      document.getElementById('waveProgress').style.width = '0%';
+      updatePlantCards();
+
+      // Welcome announcement
+      setTimeout(() => announceWave(), 500);
+    }
+
+    function endGame() {
+      gameState = 'gameover';
+
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('pvzHighScore', highScore);
+      }
+
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('plantPanel').style.display = 'none';
+      document.getElementById('instructions').style.display = 'none';
+      document.getElementById('gameOverScreen').style.display = 'flex';
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('finalHighScore').textContent = highScore;
+    }
+
+    function showMenu() {
+      gameState = 'menu';
+      document.getElementById('gameOverScreen').style.display = 'none';
+      document.getElementById('startScreen').style.display = 'flex';
+      document.getElementById('highScoreDisplay').textContent = highScore;
+    }
+
+    // ==================== START ====================
+    window.onload = init;
+  </script>
+</body>
+
+</html>
